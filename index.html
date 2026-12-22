@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>초성 한판! · 팀 대항 퀴즈</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#211d36;background:radial-gradient(#ded9cb 1px,transparent 1.2px) 0 0/19px 19px,#faf7ed;font: bold 16px/1.45 "Malgun Gothic",sans-serif;letter-spacing:-.04em}
+main{width:min(1120px,92%);margin:auto;padding:3vh 0}
+header,.row,nav,.actions,summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:3vh}h1,h2,p{margin:0}h1{display:flex;align-items:center;gap:10px;font-size:clamp(22px,3vw,36px);letter-spacing:-.09em;font-weight:1000}
+svg{width:1.3em;height:1.3em;vertical-align:middle;flex:none}
+button,input,select{font:inherit;color:inherit;background:white;border:2px solid #211d36;border-radius:12px;padding:10px 16px;min-height:46px;min-width:0}
+button{cursor:pointer;box-shadow:0 3px #211d36;touch-action:manipulation;transition:transform .12s;overflow-wrap:anywhere}button:hover:enabled{transform:translateY(-2px)}button:active:enabled{transform:translateY(3px);box-shadow:none}button:disabled{cursor:default}
+section,dialog{border:3px solid #211d36;border-radius:26px;box-shadow:5px 6px #211d36;background:white;padding:clamp(16px,3vw,36px);color:inherit}
+#seconds{font:900 30px Arial;font-variant-numeric:tabular-nums}#seconds svg{width:26px;margin-right:7px}
+#count{font-size:19px}.track{height:17px;border:2px solid;border-radius:20px;margin-top:10px;overflow:hidden;background:#eeeef4}
+#bar{height:100%;background:#ffcf39}
+.stage{min-height:clamp(275px,41vh,550px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;gap:12px;padding:25px 0}
+#category{background:#e5dcff;color:#50319a;border-radius:40px;padding:5px 24px;font-size:clamp(20px,2.3vw,34px)}
+#word{font-weight:1000;line-height:1.25;font-size:clamp(44px,7vw,95px);letter-spacing:-.07em;overflow-wrap:anywhere;max-width:100%;text-shadow:3px 4px #e1d7ff;z-index:1}
+#hint,p{color:#69647b;font-size:clamp(15px,1.5vw,20px)}
+.star{position:absolute;width:8%;height:auto;left:6%;top:24%;transform:rotate(-12deg)}.right{left:auto;right:6%;top:52%;transform:rotate(16deg)}
+.actions{justify-content:center;gap:15px}.actions button{font-size:clamp(18px,2vw,26px);padding:14px 10px;flex:1;max-width:330px}
+.primary{background:#6943df;color:white}.yellow{background:#ffda51}
+aside{margin:30px 0 14px}h2{font-size:21px}
+#teams{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px}
+#teams button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 22px;border-radius:18px;font-size:clamp(18px,2vw,26px);box-shadow:0 4px #211d36}
+#teams b{font:1000 clamp(34px,4vw,55px) Arial}#teams .picked{outline:4px solid #7149ef;outline-offset:3px}
+#teams span{text-align:left}#teams small{display:block;font-size:14px}
+#undo{padding:5px 12px;min-height:38px;font-size:14px}
+dialog{width:min(460px,92%);max-height:90dvh;padding:24px}dialog::backdrop{background:#211d3680}dialog p{font-size:15px;margin:14px 0}label{display:block;margin:13px 0}input,select,dialog button.primary{display:block;width:100%;margin:5px 0 10px}#names{display:grid;grid-template-columns:1fr 1fr;gap:8px}#names input{width:100%}dialog .row button{padding:4px 12px;font-size:21px}output{display:block;color:#5935bb;overflow-wrap:anywhere;margin-bottom:12px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:17px 0}header{flex-wrap:wrap;margin-bottom:18px}nav{gap:6px}nav button{font-size:13px;padding:6px 9px;min-height:41px}#teams{grid-template-columns:1fr 1fr;gap:10px}#teams button{padding:12px}.stage{min-height:32svh}section{box-shadow:3px 4px #211d36}#count{font-size:15px}#seconds{font-size:24px}.actions{gap:9px}.actions button{font-size:17px;padding:12px 4px}aside{margin-top:22px}#hint{font-size:14px}.star{left:1%;top:17%}.right{left:auto;right:1%;top:62%}h2{font-size:18px}}
+@media(max-width:520px){nav{width:100%}nav button{flex:1}#word{font-size:11vw}.stage{gap:18px}#hint{max-width:95%}}
+@media(min-width:761px) and (max-height:850px){main{padding:12px 0}header{margin-bottom:14px}section{padding:18px 26px}.stage{min-height:34vh;padding:12px 0;gap:5px}#word{max-height:none;font-size:min(17vh,12vw)}aside{margin:16px 0 9px}#teams button{padding:7px 16px}.actions button{padding:9px}} </style></head>
+<body><main>
+<header><h1><svg viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#211d36" d="M2 0h2v2h5V0h2v2h-1v1h2v2h1v5h-2V8h-1v2h1v2H8v-2H5v2H2v-2h1V8H2v2H0V5h1V3h2V2H2Z"/><path fill="#9569ff" d="M4 3h5v1h2v3H9v2H4V7H2V4h2Z"/><path fill="white" d="M3 5h2v2H3zm5 0h2v2H8Z"/></svg>초성 한판!</h1>
+<nav><button id="sound" aria-pressed="false">소리 꺼짐</button><button id="add">＋ 문제 추가</button><button id="setup">팀 설정</button></nav></header>
+<section>
+<div class="row"><div id="count"></div><div id="seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m7 2 2-2m-9 5v5l3 1"/></svg><span id="time">20</span>초</div></div>
+<div class="track"><div id="bar"></div></div>
+<div class="stage" aria-live="polite">
+<svg class="star" viewBox="0 0 80 80"><path d="M31 4Q34 31 59 34Q34 37 31 66Q26 38 3 34Q27 30 31 4Z" fill="#ffd344" stroke="#211d36" stroke-width="3"/><path d="M63 45v24M51 57h24" stroke="#7650df" stroke-width="6"/></svg>
+<svg class="star right" viewBox="0 0 80 80"><path d="M42 5Q45 32 71 35Q45 38 42 67Q37 39 14 35Q38 31 42 5Z" fill="#a889ff" stroke="#211d36" stroke-width="3"/><circle cx="11" cy="10" r="7" fill="#ff886a" stroke="#211d36" stroke-width="3"/></svg>
+<div id="category"></div><div id="word"></div><div id="hint"></div></div>
+<div class="actions"><button id="secondary"></button><button class="primary" id="go"></button></div>
+</section>
+<aside class="row"><h2>팀 점수</h2><button id="undo" hidden>↶ 득점 취소</button></aside>
+<div id="teams"></div>
+</main>
+<dialog id="settings"><div class="row"><h2>팀 설정</h2><button aria-label="닫기" data-close>×</button></div>
+<label>팀 수<select id="size"><option>2</option><option>3</option><option>4</option></select></label>팀 이름<div id="names"></div><p id="note"></p><button class="primary" id="save">설정 저장</button></dialog>
+<dialog id="editor"><div class="row"><h2>문제 추가</h2><button aria-label="닫기" data-close>×</button></div>
+<p>단어를 입력하면 초성이 자동으로 만들어져요. 추가한 문제는 다음 차례에 먼저 나와요.</p>
+<label>힌트 분야<select id="field"><option>음식</option><option>회사 용어</option><option>영화</option><option>직접 입력</option></select></label>
+<input id="custom" hidden placeholder="분야 이름" aria-label="분야 이름" maxlength="12">
+<label>정답 단어<input id="entry" maxlength="24" placeholder="예) 하얀 눈" autocomplete="off" spellcheck="false"></label><output id="preview" aria-live="polite"></output><button class="primary" id="insert">추가하기</button><p>입력 내용과 점수는 이 창에서만 사용하며 새로고침하면 사라져요.</p></dialog>
+<script>
+const $=id=>document.getElementById(id), bank=Object.entries({
+음식:'김치찌개 비빔밥 떡볶이 삼겹살 냉면 불고기 순두부찌개 계란말이 호떡 닭갈비',
+'회사 용어':'회의 결재 보고서 마감 출장 연차 인수인계 조직도 퇴근 회식',
+영화:'기생충 국제시장 명량 극한직업 부산행 겨울왕국 암살 범죄도시 도둑들 베테랑'
+}).flatMap(([field,list])=>list.split(' ').map(answer=>({field,answer})))
+const initial=s=>Array.from(s.normalize('NFC'),c=>{let n=c.charCodeAt(0)-44032;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n/588)]:c}).join('')
+let names=['1팀','2팀'],scores,deck,index,phase,winner,timer,end,left,ctx,sound=false,paused=false
+function beep(freq=660){
+ if(!sound||!ctx)return
+ const o=ctx.createOscillator(),g=ctx.createGain()
+ o.frequency.value=freq;g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.23)
+ o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.24)
+}
+$('sound').onclick=()=>{
+ if(!sound){try{ctx??=new AudioContext();ctx.resume()}catch{return alert('이 브라우저에서는 소리를 사용할 수 없어요.')}}
+ sound=!sound;$('sound').textContent=sound?'소리 켜짐':'소리 꺼짐';$('sound').setAttribute('aria-pressed',sound);beep()
+}
+function reset(){
+ clearInterval(timer);scores=names.map(()=>0);index=-1;phase='ready';winner=-1;deck=bank.slice()
+ for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ left=20000;clock();draw()
+}
+function clock(){
+ const t=Math.ceil(left/1000)
+ $('time').textContent=t;$('bar').style.width=left/200+'%';$('bar').style.background=t<=5?'#ff795f':''
+}
+function tick(){
+ const old=Math.ceil(left/1000);left=Math.max(0,end-performance.now());clock()
+ if(!left){clearInterval(timer);phase='expired';beep(240);draw()}
+ else if(Math.ceil(left/1000)<old&&left<=3000)beep(850)
+}
+function run(){end=performance.now()+left;timer=setInterval(tick,50)}
+function next(){
+ if(++index===deck.length){phase='done';left=0;clock();draw();return}
+ phase='play';winner=-1;left=20000;clock();draw();run();beep()
+}
+function draw(){
+ const ready=phase==='ready',done=phase==='done',answer=phase==='answer',q=deck[index],top=Math.max(...scores)
+ $('count').textContent=ready?'총 '+deck.length+'문제':done?'최종 결과':'문제 '+(index+1)+' / '+deck.length
+ $('seconds').style.visibility=done?'hidden':'visible'
+ $('category').textContent=ready?'팀 대항 퀴즈':done?'최고 점수 '+top+'점':q.field
+ const word=ready?'준비됐나요?':done?names.filter((_,i)=>scores[i]===top).join(' · '):answer?q.answer:initial(q.answer)
+ $('word').textContent=word
+ $('word').style.fontSize=ready?'':'clamp(28px, min(18vh, '+Math.min(answer||done?10:15,70/word.length)+'vw), '+Math.min(190,850/word.length)+'px)'
+ $('hint').textContent=ready?'20초 안에 초성을 보고 정답을 외쳐 주세요!':done?(scores.filter(s=>s===top).length>1?'공동 1위입니다!':'우승을 축하합니다!'):answer?(winner<0?'맞힌 팀을 누르면 1점이 올라가요.':names[winner]+' +1점'):phase==='expired'?'시간 종료! 정답을 확인해 주세요.':'정답을 아는 팀은 팀 이름을 외쳐 주세요!'
+ $('go').textContent=ready?'게임 시작 ▶':done?'다시 한판 ▶':answer?(index===deck.length-1?'결과 보기':'다음 문제 →'):'정답 보기'
+ $('secondary').hidden=answer||done
+ $('secondary').textContent=ready?'팀 이름 설정':phase==='expired'?'20초 재시작':paused?'계속하기':'일시 정지'
+ $('undo').hidden=!answer||winner<0
+ $('teams').style.setProperty('--n',names.length);$('teams').replaceChildren()
+ names.forEach((name,i)=>{
+ const b=document.createElement('button'),label=document.createElement('span'),pts=document.createElement('b')
+ b.style.background=['#a5d8ff','#ffae9e','#9ae6bd','#ffe18b'][i]
+ label.textContent=name;pts.textContent=scores[i];b.append(label,pts)
+ b.disabled=!answer||winner>=0
+ if(answer&&winner===i)b.className='picked'
+ if(!b.disabled){const sub=document.createElement('small');sub.textContent='＋1점';label.append(sub)}
+ b.onclick=()=>{if(phase==='answer'&&winner<0){winner=i;scores[i]++;beep(1040);draw()}}
+ $('teams').append(b)
+ })
+}
+$('go').onclick=()=>{
+ paused=false;clearInterval(timer)
+ if(phase==='done')reset()
+ else if(phase==='ready'||phase==='answer')next()
+ else{phase='answer';draw()}
+}
+$('undo').onclick=()=>{if(winner>=0){scores[winner]--;winner=-1;draw()}}
+function pause(){clearInterval(timer);left=Math.max(0,end-performance.now());paused=true;clock();draw()}
+$('secondary').onclick=()=>{
+ if(phase==='ready')return $('setup').click()
+ if(phase==='expired'){phase='play';left=20000;paused=true}
+ if(paused){paused=false;clock();run();draw()}else pause()
+}
+function openPanel(id){if(phase==='play'&&!paused)pause();$(id).showModal()}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('setup').onclick=()=>{
+ $('size').value=names.length;$('names').replaceChildren()
+ for(let i=0;i<4;i++){const el=document.createElement('input');el.maxLength=10;el.placeholder=(i+1)+'팀';el.value=names[i]||'';el.setAttribute('aria-label',el.placeholder+' 이름');$('names').append(el)}
+ $('size').onchange();openPanel('settings')
+}
+$('size').onchange=()=>{
+ Array.from($('names').children).forEach((el,i)=>el.hidden=i>=+$('size').value)
+ const change=+$('size').value!==names.length&&phase!=='ready'
+ $('note').textContent=change?'팀 수를 바꾸면 점수와 문제 순서가 초기화돼요.':'빈칸은 기본 팀 이름으로 표시돼요.'
+ $('save').textContent=change?'새 게임으로 설정':'설정 저장'
+}
+$('save').onclick=()=>{
+ const list=Array.from($('names').children).slice(0,+$('size').value).map(el=>el.value.trim()||el.placeholder)
+ if(new Set(list).size!==list.length)return alert('팀 이름을 서로 다르게 입력해 주세요.')
+ const change=list.length!==names.length;names=list;$('settings').close();if(change){paused=false;reset()}else draw()
+}
+$('add').onclick=()=>{openPanel('editor');$('entry').focus()}
+$('field').onchange=()=>{$('custom').hidden=$('field').selectedIndex!==3}
+$('entry').oninput=()=>{$('preview').textContent='초성  '+initial($('entry').value)}
+$('insert').onclick=()=>{
+ const answer=$('entry').value.trim().normalize('NFC'),field=$('custom').hidden?$('field').value:$('custom').value.trim()
+ if(!field||!/[가-힣]/.test(answer))return $('preview').textContent='분야와 한글이 포함된 단어를 입력해 주세요.'
+ const q={field,answer};bank.push(q)
+ if(phase!=='done')deck.splice(index+1,0,q)
+ else {reset();deck.splice(deck.indexOf(q),1);deck.unshift(q)}
+ $('entry').value='';$('preview').textContent='추가했어요. 다른 단어도 입력할 수 있어요.';$('entry').focus();draw()
+}
+reset()
+</script></body></html>
+
+
